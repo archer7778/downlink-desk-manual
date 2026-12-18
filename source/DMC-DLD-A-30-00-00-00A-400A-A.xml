@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<dmodule code="DMC-DLD-A-30-00-00-00A-400A-A" type="fault" issue="001" date="2026-11-04">
+<dmodule code="DMC-DLD-A-30-00-00-00A-400A-A" type="fault" issue="002" date="2026-12-18">
   <dmTitle><techName>Web console</techName><infoName>Fault isolation: the console does not open</infoName></dmTitle>
   <status security="Unclassified" rpc="Archie Maclean" originator="Archie Maclean" qa="unverified"/>
   <applic>Downlink Desk 0.17.x</applic>
@@ -25,7 +25,12 @@
       <isolationStep id="q2">
         <action>Check whether a VPN is running on your device.</action>
         <isolationStepQuestion>Is a VPN running?</isolationStepQuestion>
-        <isolationStepAnswer><yesNoAnswer><yesAnswer nextActionRefId="e2"/><noAnswer nextActionRefId="q3"/></yesNoAnswer></isolationStepAnswer>
+        <isolationStepAnswer><yesNoAnswer><yesAnswer nextActionRefId="e2"/><noAnswer nextActionRefId="q2a"/></yesNoAnswer></isolationStepAnswer>
+      </isolationStep>
+      <isolationStep id="q2a">
+        <action>Look at what the browser shows when you open the console address.</action>
+        <isolationStepQuestion>Does it show the message "This console doesn't answer to the name …"?</isolationStepQuestion>
+        <isolationStepAnswer><yesNoAnswer><yesAnswer nextActionRefId="e6"/><noAnswer nextActionRefId="q3"/></yesNoAnswer></isolationStepAnswer>
       </isolationStep>
       <isolationStep id="q3">
         <action>Try to connect to the server over SSH, for example <cmd>ssh yourusername@groundpi.local</cmd>.</action>
@@ -33,8 +38,8 @@
         <isolationStepAnswer><yesNoAnswer><yesAnswer nextActionRefId="q4"/><noAnswer nextActionRefId="e3"/></yesNoAnswer></isolationStepAnswer>
       </isolationStep>
       <isolationStep id="q4">
-        <action>On the server, check the console service: <cmd>systemctl status downlink-desk-web</cmd>.</action>
-        <isolationStepQuestion>Does it show the service as active (running)?</isolationStepQuestion>
+        <action>On the server, check the console service: <cmd>systemctl status downlink-desk-web</cmd> (Docker: <cmd>docker compose ps</cmd>).</action>
+        <isolationStepQuestion>Does it show the console as active (running), or as Up in Docker?</isolationStepQuestion>
         <isolationStepAnswer><yesNoAnswer><yesAnswer nextActionRefId="e5"/><noAnswer nextActionRefId="e4"/></yesNoAnswer></isolationStepAnswer>
       </isolationStep>
       <isolationProcedureEnd id="e1">
@@ -47,10 +52,13 @@
         <action>The server is off, has lost power or is not on the network. Check its power supply and network connection. A Raspberry Pi needs a proper 5 V, 2.5 A supply; a weak one causes random crashes. After power returns, the console starts by itself within a few minutes.</action>
       </isolationProcedureEnd>
       <isolationProcedureEnd id="e4">
-        <action>Restart the console service: <cmd>sudo systemctl restart downlink-desk-web</cmd>. If it does not stay running, read its log with <cmd>journalctl -u downlink-desk-web -n 50</cmd> and report the error to whoever maintains the server.</action>
+        <action>Restart the console service: <cmd>sudo systemctl restart downlink-desk-web</cmd> (Docker: <cmd>docker compose restart console</cmd>). If it does not stay running, read its log with <cmd>journalctl -u downlink-desk-web -n 50</cmd> (Docker: <cmd>docker compose logs --tail 50 console</cmd>) and report the error to whoever maintains the server.</action>
       </isolationProcedureEnd>
       <isolationProcedureEnd id="e5">
         <action>The service is running, so the problem is between your device and the server. Check the address and port (8080 by default), and try the server's IP address in place of its name. If an update ran recently, check the <ui>About</ui> tab once you are in.</action>
+      </isolationProcedureEnd>
+      <isolationProcedureEnd id="e6">
+        <action>The console only answers to IP addresses, the server's own name, localhost and private network names such as <cmd>.local</cmd> or <cmd>.ts.net</cmd>, so that other websites cannot use it through your browser. Either open it by the server's IP address, or, if the name you used is how your team reaches it, ask whoever maintains the server to add that name to <cmd>allowed_hosts</cmd> under <cmd>[server]</cmd> in <cmd>config.toml</cmd> and restart the console.</action>
       </isolationProcedureEnd>
       </isolationMainProcedure>
       <closeRqmts>

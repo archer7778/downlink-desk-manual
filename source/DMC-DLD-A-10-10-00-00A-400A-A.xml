@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<dmodule code="DMC-DLD-A-10-10-00-00A-400A-A" type="fault" issue="001" date="2026-11-04">
+<dmodule code="DMC-DLD-A-10-10-00-00A-400A-A" type="fault" issue="002" date="2026-12-18">
   <dmTitle><techName>SatNOGS link</techName><infoName>Fault isolation: data is not being collected</infoName></dmTitle>
   <status security="Unclassified" rpc="Archie Maclean" originator="Archie Maclean" qa="unverified"/>
   <applic>Downlink Desk 0.17.x</applic>
@@ -35,7 +35,7 @@
         <isolationStepAnswer><yesNoAnswer><yesAnswer nextActionRefId="e2"/><noAnswer nextActionRefId="q3"/></yesNoAnswer></isolationStepAnswer>
       </isolationStep>
       <isolationStep id="q3">
-        <action>On the server, read the fetch log: <cmd>journalctl -u downlink-desk-fetch -n 50</cmd>.</action>
+        <action>On the server, read the fetch log: <cmd>journalctl -u downlink-desk-fetch -n 50</cmd> (Docker: <cmd>docker compose logs --tail 50 fetch</cmd>).</action>
         <isolationStepQuestion>Does the log say the system clock is behind the newest stored data?</isolationStepQuestion>
         <isolationStepAnswer><yesNoAnswer><yesAnswer nextActionRefId="e3"/><noAnswer nextActionRefId="q4"/></yesNoAnswer></isolationStepAnswer>
       </isolationStep>
@@ -45,12 +45,12 @@
         <isolationStepAnswer><yesNoAnswer><yesAnswer nextActionRefId="q5"/><noAnswer nextActionRefId="e4"/></yesNoAnswer></isolationStepAnswer>
       </isolationStep>
       <isolationStep id="q5">
-        <action>On the server, run a fetch now: <cmd>cd ~/downlink-desk &amp;&amp; .venv/bin/python -m downlink_desk.fetch --force</cmd>.</action>
+        <action>On the server, run a fetch now: <cmd>cd ~/downlink-desk &amp;&amp; .venv/bin/python -m downlink_desk.fetch --force</cmd> (Docker: <cmd>docker compose exec fetch python -m downlink_desk.fetch --force</cmd>).</action>
         <isolationStepQuestion>Does it finish with a line saying how many new frames were stored?</isolationStepQuestion>
         <isolationStepAnswer><yesNoAnswer><yesAnswer nextActionRefId="e5"/><noAnswer nextActionRefId="e6"/></yesNoAnswer></isolationStepAnswer>
       </isolationStep>
       <isolationProcedureEnd id="e1">
-        <action>Add the key. Get a SatNOGS DB API key from db.satnogs.org (your avatar, then Settings / API Token). On the server, save it with <cmd>echo YOURKEY &gt; ~/downlink-desk/secrets/satnogs_token</cmd>. The next fetch uses it.</action>
+        <action>Add the key. Get a SatNOGS DB API key from db.satnogs.org (your avatar, then Settings / API Token). On the server, save it with <cmd>echo YOURKEY &gt; ~/downlink-desk/secrets/satnogs_token</cmd> (Docker: put <cmd>SATNOGS_TOKEN=YOURKEY</cmd> in the <cmd>.env</cmd> file and run <cmd>docker compose up -d</cmd>). The next fetch uses it.</action>
       </isolationProcedureEnd>
       <isolationProcedureEnd id="e2">
         <action>The key is wrong. The most common cause is a SatNOGS Network key instead of a SatNOGS DB key; they are different. The other cause is extra characters pasted with the key. Get the DB key again and save it as in Result A.</action>

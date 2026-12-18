@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<dmodule code="DMC-DLD-A-00-00-00-00A-040A-A" type="descript" issue="001" date="2026-11-04">
+<dmodule code="DMC-DLD-A-00-00-00-00A-040A-A" type="descript" issue="002" date="2026-12-18">
   <dmTitle><techName>Downlink Desk</techName><infoName>Description</infoName></dmTitle>
   <status security="Unclassified" rpc="Archie Maclean" originator="Archie Maclean" qa="unverified"/>
   <applic>Downlink Desk 0.17.x</applic>
   <content>
     <levelledPara>
       <title>What the system does</title>
-      <para>Downlink Desk watches satellites in orbit using telemetry collected by the SatNOGS volunteer ground-station network. It decodes the telemetry, learns what normal looks like for each spacecraft, raises alerts when something departs from normal, and keeps a signed record of every operator action.</para>
+      <para>Downlink Desk watches satellites in orbit using telemetry collected by the SatNOGS volunteer ground-station network. It decodes the telemetry, learns what normal looks like for each spacecraft, raises alerts when something departs from normal, and keeps a hash-chained, tamper-evident record of every operator action.</para>
       <para>It is read-only towards the spacecraft. It receives data; it never sends commands.</para>
     </levelledPara>
     <levelledPara>
@@ -42,7 +42,7 @@
         <row><entry><ui>Frames</ui></entry><entry>Look at individual frames received from SatNOGS.</entry></row>
         <row><entry><ui>Battery</ui></entry><entry>Review battery charge, eclipse depth and estimated life. Shown only when the satellite has enough battery data.</entry></row>
         <row><entry><ui>Passes &amp; stations</ui></entry><entry>See upcoming passes and which stations heard the satellite.</entry></row>
-        <row><entry><ui>Audit trail</ui></entry><entry>Read and verify the signed record of actions.</entry></row>
+        <row><entry><ui>Audit trail</ui></entry><entry>Read and verify the hash-chained record of actions.</entry></row>
         <row><entry><ui>Shift handover</ui></entry><entry>Write handover notes and sign the console over.</entry></row>
         <row><entry><ui>About</ui></entry><entry>Check the version, update status and credits.</entry></row>
       </table>
